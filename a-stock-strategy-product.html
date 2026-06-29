@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A股策略分析工具 · 智能投资决策平台</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#ffffff;
+  --bg2:#f8f9fc;
+  --card:#ffffff;
+  --card2:#f1f3f9;
+  --border:#e2e6f0;
+  --border2:#dde1ed;
+  --text:#1a1d2e;
+  --text2:#5a6072;
+  --muted:#949bb0;
+  --red:#e8453c;
+  --red-light:#fef2f2;
+  --green:#16a34a;
+  --green-light:#f0fdf4;
+  --blue:#2563eb;
+  --blue-light:#eff6ff;
+  --gold:#d97706;
+  --gold-light:#fffbeb;
+  --purple:#7c3aed;
+  --purple-light:#faf5ff;
+  --cyan:#0891b2;
+  --cyan-light:#ecfeff;
+  --orange:#ea580c;
+  --orange-light:#fff7ed;
+  --radius:12px;
+  --radius-sm:8px;
+  --radius-lg:20px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px rgba(0,0,0,.04),0 2px 4px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+  --shadow-xl:0 20px 50px rgba(0,0,0,.08);
+  --font:'Inter','Noto Sans SC',-apple-system,sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+
+/* ========== NAV ========== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(16px) saturate(180%);
+  border-bottom:1px solid var(--border);
+  transition:all .3s;
+}
+.nav-inner{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-size:18px;font-weight:800;
+  color:var(--text);text-decoration:none;
+}
+.nav-logo-icon{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,#e8453c,#ea580c);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#fff;
+  box-shadow:0 2px 8px rgba(232,69,60,.25);
+}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-link{
+  padding:8px 16px;border:none;border-radius:8px;
+  background:transparent;color:var(--text2);
+  font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .2s;font-family:var(--font);text-decoration:none;
+}
+.nav-link:hover{background:var(--card2);color:var(--text)}
+.nav-btn{
+  padding:9px 20px;border:none;border-radius:8px;
+  background:linear-gradient(135deg,#e8453c,#ea580c);
+  color:#fff;font-weight:600;font-size:13px;
+  cursor:pointer;transition:all .2s;
+  font-family:var(--font);
+  box-shadow:0 2px 8px rgba(232,69,60,.2);
+}
+.nav-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(232,69,60,.3)}
+
+/* ========== HERO ========== */
+.hero{
+  padding:140px 24px 80px;
+  text-align:center;
+  max-width:900px;margin:0 auto;
+  position:relative;
+}
+.hero::before{
+  content:'';
+  position:absolute;top:-200px;left:50%;transform:translateX(-50%);
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(232,69,60,.06) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 16px;border-radius:20px;
+  background:var(--red-light);color:var(--red);
+  font-size:12px;font-weight:600;margin-bottom:24px;
+  border:1px solid rgba(232,69,60,.1);
+}
+.hero-badge-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--red);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1}50%{opacity:.4}
+}
+.hero h1{
+  font-size:52px;font-weight:900;line-height:1.15;
+  letter-spacing:-1px;margin-bottom:20px;
+  background:linear-gradient(135deg,#1a1d2e 0%,#e8453c 50%,#ea580c 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{
+  font-size:18px;color:var(--text2);
+  line-height:1.8;max-width:640px;margin:0 auto 36px;
+}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero-btn-primary{
+  padding:14px 36px;border:none;border-radius:10px;
+  background:linear-gradient(135deg,#e8453c,#ea580c);
+  color:#fff;font-weight:700;font-size:15px;
+  cursor:pointer;transition:all .25s;
+  font-family:var(--font);
+  box-shadow:0 4px 16px rgba(232,69,60,.25);
+}
+.hero-btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(232,69,60,.35)}
+.hero-btn-secondary{
+  padding:14px 36px;border:1.5px solid var(--border);
+  border-radius:10px;background:#fff;
+  color:var(--text);font-weight:600;font-size:15px;
+  cursor:pointer;transition:all .25s;
+  font-family:var(--font);
+}
+.hero-btn-secondary:hover{border-color:var(--text2);background:var(--bg2)}
+
+.hero-nums{
+  display:flex;justify-content:center;gap:48px;
+  margin-top:56px;padding-top:36px;
+  border-top:1px solid var(--border);
+}
+.hero-num-val{font-size:32px;font-weight:900;color:var(--red);letter-spacing:-1px}
+.hero-num-label{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* ========== SECTIONS ========== */
+.section{
+  padding:80px 24px;
+  max-width:1200px;margin:0 auto;
+}
+.section-label{
+  font-size:12px;font-weight:700;color:var(--red);
+  text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;
+}
+.section-title{
+  font-size:36px;font-weight:900;line-height:1.25;
+  letter-spacing:-.5px;margin-bottom:16px;
+}
+.section-sub{
+  font-size:16px;color:var(--text2);line-height:1.7;
+  max-width:640px;margin-bottom:48px;
+}
+
+/* ========== FEATURE GRID ========== */
+.feature-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+}
+.feature-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-lg);
+  padding:28px;transition:all .3s;
+}
+.feature-card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-lg);
+  border-color:transparent;
+}
+.feature-icon{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:18px;
+}
+.fc-red{background:var(--red-light);color:var(--red)}
+.fc-blue{background:var(--blue-light);color:var(--blue)}
+.fc-purple{background:var(--purple-light);color:var(--purple)}
+.fc-gold{background:var(--gold-light);color:var(--gold)}
+.fc-green{background:var(--green-light);color:var(--green)}
+.fc-cyan{background:var(--cyan-light);color:var(--cyan)}
+.feature-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.feature-desc{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* ========== DEMO DASHBOARD ========== */
+.demo-wrapper{
+  background:var(--bg2);
+  border-radius:var(--radius-lg);
+  padding:32px;
+  border:1px solid var(--border);
+}
+.demo-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;flex-wrap:wrap;gap:12px;
+}
+.demo-title{
+  display:flex;align-items:center;gap:10px;
+  font-size:16px;font-weight:700;
+}
+.demo-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--green);
+}
+.demo-tabs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:10px;border:1px solid var(--border)}
+.demo-tab{
+  padding:7px 16px;border:none;border-radius:7px;
+  background:transparent;color:var(--text2);
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:all .2s;font-family:var(--font);white-space:nowrap;
+}
+.demo-tab:hover{color:var(--text)}
+.demo-tab.active{
+  background:#fff;color:var(--red);
+  font-weight:600;box-shadow:var(--shadow-sm);
+}
+
+.market-cards{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  margin-bottom:20px;
+}
+.mkt-card{
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  text-align:center;transition:all .25s;
+}
+.mkt-card:hover{box-shadow:var(--shadow-md);border-color:transparent}
+.mkt-name{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:500}
+.mkt-val{font-size:22px;font-weight:800;margin:4px 0}
+.mkt-chg{font-size:13px;font-weight:600}
+.up{color:var(--red)}.dn{color:var(--green)}
+
+.strat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.strat-card{
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px;
+  cursor:pointer;transition:all .25s;
+}
+.strat-card:hover{
+  border-color:rgba(232,69,60,.3);
+  box-shadow:var(--shadow-md);
+}
+.strat-name{font-size:14px;font-weight:700}
+.strat-desc{font-size:11px;color:var(--text2);line-height:1.5;margin:6px 0}
+.strat-score{font-size:24px;font-weight:900;letter-spacing:-1px}
+.strat-tag{
+  display:inline-flex;padding:2px 10px;border-radius:20px;
+  font-size:10px;font-weight:600;
+}
+
+.stock-table{width:100%;border-collapse:collapse}
+.stock-table th{
+  text-align:left;font-size:11px;color:var(--muted);
+  padding:10px 12px;border-bottom:1px solid var(--border);
+  font-weight:600;text-transform:uppercase;letter-spacing:.5px;
+}
+.stock-table td{
+  font-size:13px;padding:12px;
+  border-bottom:1px solid var(--border);
+}
+.stock-table tr:hover{background:var(--bg2)}
+.stock-name{font-weight:600}
+.stock-code{font-size:10px;color:var(--muted);margin-left:5px}
+.stock-price{font-weight:700;font-size:14px}
+
+.class-badge{
+  display:inline-flex;padding:3px 12px;border-radius:20px;
+  font-size:11px;font-weight:700;
+}
+.class-A{background:var(--red-light);color:var(--red);border:1px solid rgba(232,69,60,.2)}
+.class-B{background:var(--gold-light);color:var(--gold);border:1px solid rgba(217,119,6,.2)}
+.class-C{background:var(--green-light);color:var(--green);border:1px solid rgba(22,163,74,.2)}
+
+/* ========== STRATEGY SHOWCASE ========== */
+.strategy-showcase{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+  margin-top:32px;
+}
+.strategy-panel{
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:28px;
+}
+.sp-title{
+  font-size:16px;font-weight:700;margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.sp-big-num{font-size:48px;font-weight:900;letter-spacing:-1.5px}
+.sp-sub{font-size:12px;color:var(--text2);margin-top:6px;line-height:1.6}
+
+.ui-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ui-item{
+  background:var(--bg2);border-radius:var(--radius-sm);
+  padding:14px;border:1px solid var(--border);
+}
+.ui-item-label{font-size:11px;color:var(--text2);font-weight:500}
+.ui-item-val{font-size:20px;font-weight:800;margin:4px 0}
+.ui-item-desc{font-size:10px;color:var(--muted);line-height:1.5}
+
+/* ========== HOW IT WORKS ========== */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{text-align:center;position:relative}
+.step-num{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,#e8453c,#ea580c);
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:800;margin-bottom:16px;
+}
+.step h4{font-size:15px;font-weight:700;margin-bottom:6px}
+.step p{font-size:12px;color:var(--text2);line-height:1.6}
+.step-arrow{
+  position:absolute;top:24px;right:-24px;
+  color:var(--border);font-size:20px;
+}
+
+/* ========== PRICING / CTA ========== */
+.cta-section{
+  text-align:center;padding:80px 24px;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 50%,var(--bg) 100%);
+}
+.cta-card{
+  max-width:600px;margin:0 auto;
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:48px;
+  box-shadow:var(--shadow-lg);
+}
+.cta-card h3{font-size:24px;font-weight:800;margin-bottom:12px}
+.cta-card p{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:28px}
+.cta-features{
+  display:flex;justify-content:center;gap:16px;flex-wrap:wrap;
+  margin-bottom:28px;
+}
+.cta-feat{
+  display:flex;align-items:center;gap:6px;
+  font-size:13px;color:var(--text2);font-weight:500;
+}
+.cta-feat-check{color:var(--green);font-weight:700}
+
+/* ========== FAQ ========== */
+.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.faq-item{
+  background:#fff;border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  cursor:pointer;transition:all .25s;
+}
+.faq-item:hover{border-color:var(--red);box-shadow:var(--shadow-md)}
+.faq-q{font-size:14px;font-weight:600;margin-bottom:8px}
+.faq-a{font-size:12px;color:var(--text2);line-height:1.7}
+
+/* ========== FOOTER ========== */
+.footer{
+  border-top:1px solid var(--border);
+  padding:32px 24px;text-align:center;
+}
+.footer-text{font-size:12px;color:var(--muted)}
+
+/* ========== RESPONSIVE ========== */
+@media(max-width:768px){
+  .hero h1{font-size:32px}
+  .feature-grid{grid-template-columns:1fr}
+  .market-cards{grid-template-columns:repeat(2,1fr)}
+  .strat-grid{grid-template-columns:1fr}
+  .strategy-showcase{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .step-arrow{display:none}
+  .hero-nums{gap:24px;flex-wrap:wrap}
+  .faq-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+
+/* Dashboard tab panels */
+.dash-panel{display:none}
+.dash-panel.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+.score-bars{display:flex;flex-direction:column;gap:8px}
+.score-row{display:flex;align-items:center;gap:10px}
+.score-label{flex:0 0 64px;font-size:11px;color:var(--text2);text-align:right;font-weight:500}
+.score-bar{flex:1;height:6px;background:var(--bg2);border-radius:10px;overflow:hidden}
+.score-fill{height:100%;border-radius:10px;transition:width 1.2s ease}
+.score-val{flex:0 0 32px;font-size:12px;font-weight:700;text-align:right}
+</style>
+</head>
+<body>
+
+<!-- ==================== NAV ==================== -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">📊</div>
+      A股策略工具
+    </a>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">功能</a>
+      <a href="#demo" class="nav-link">演示</a>
+      <a href="#strategy" class="nav-link">策略</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+    </div>
+    <button class="nav-btn" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">立即体验</button>
+  </div>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="hero-badge-dot"></span> v3.0 全新升级 · 唯一性溢价策略
+  </div>
+  <h1>用七大策略矩阵<br>穿透A股迷雾</h1>
+  <p class="hero-sub">
+    融合四维面全景分析 + 唯一性溢价策略 + 智能仓位管理，<br>
+    从"凭感觉"到"有框架"，让每一次决策都有据可依。
+  </p>
+  <div class="hero-actions">
+    <button class="hero-btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">🔍 查看实时数据面板</button>
+    <button class="hero-btn-secondary" onclick="document.getElementById('strategy').scrollIntoView({behavior:'smooth'})">📖 了解核心策略</button>
+  </div>
+  <div class="hero-nums">
+    <div><div class="hero-num-val">7</div><div class="hero-num-label">策略体系</div></div>
+    <div><div class="hero-num-val">4</div><div class="hero-num-label">维度分析</div></div>
+    <div><div class="hero-num-val">100+</div><div class="hero-num-label">实时指标</div></div>
+    <div><div class="hero-num-val">A/HK/US</div><div class="hero-num-label">三市场覆盖</div></div>
+  </div>
+</section>
+
+<!-- ==================== FEATURES ==================== -->
+<section class="section" id="features">
+  <div class="section-label">核心功能</div>
+  <h2 class="section-title">一站式智能投资决策工具</h2>
+  <p class="section-sub">从市场情绪扫描到个股深度解剖，从策略信号生成到仓位科学计算，覆盖投资全流程。</p>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon fc-orange" style="background:var(--orange-light);color:var(--orange)">😱</div>
+      <div class="feature-title">恐惧贪婪指数</div>
+      <div class="feature-desc">实时追踪CNN市场情绪指标，结合五大子维度（动能、期权、强度、广度、避险），判断市场情绪温度。</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fc-purple">🔬</div>
+      <div class="feature-title">四维面全景分析</div>
+      <div class="feature-desc">基本面(40)+资金面(30)+技术面(20)+估值面(10)，四维共振评分体系，杜绝单维度偏见。</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fc-red">🏆</div>
+      <div class="feature-title">唯一性溢价策略</div>
+      <div class="feature-desc">寻找"只有它能做"的公司，用唯一性指数(UI)+溢价安全垫(PS)量化护城河价值。</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fc-blue">📈</div>
+      <div class="feature-title">七大策略矩阵</div>
+      <div class="feature-desc">情绪反转/趋势跟踪/价值投资/事件驱动/宏观对冲/量化多因子/唯一性溢价，全面覆盖所有市场风格。</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fc-green">💼</div>
+      <div class="feature-title">凯利仓位计算器</div>
+      <div class="feature-desc">基于凯利公式 + 市场环境调节，科学计算单票仓位上限，避免情绪化超配。</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fc-cyan">🌐</div>
+      <div class="feature-title">三市场覆盖</div>
+      <div class="feature-desc">A股 + 港股 + 美股三大指数实时追踪，跨市场联动分析，全景把握资金流向。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DEMO DASHBOARD ==================== -->
+<section class="section" id="demo">
+  <div class="section-label">实时数据面板</div>
+  <h2 class="section-title">看一眼就知道市场在发生什么</h2>
+  <p class="section-sub">所有数据实时更新，策略信号自动生成，个股评分一目了然。</p>
+
+  <div class="demo-wrapper">
+    <div class="demo-header">
+      <div class="demo-title">
+        <span class="demo-dot"></span> 实时仪表盘 · 2026-06-29
+      </div>
+      <div class="demo-tabs" id="demoTabs">
+        <button class="demo-tab active" data-tab="overview">全市场概览</button>
+        <button class="demo-tab" data-tab="fourdim">四维面分析</button>
+        <button class="demo-tab" data-tab="uniqueness">唯一性溢价</button>
+        <button class="demo-tab" data-tab="stocks">个股追踪</button>
+      </div>
+    </div>
+
+    <!-- Overview Panel -->
+    <div class="dash-panel active" id="panel-overview">
+      <!-- FGI -->
+      <div style="background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px">
+        <div style="font-size:15px;font-weight:700;margin-bottom:12px">😱 恐惧与贪婪指数 · 2026-06-29</div>
+        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+          <div style="flex-shrink:0;width:180px;height:95px;">
+            <svg viewBox="0 0 200 110" width="180" height="95">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#16a34a"/>
+                  <stop offset="30%" stop-color="#d97706"/>
+                  <stop offset="60%" stop-color="#ea580c"/>
+                  <stop offset="100%" stop-color="#e8453c"/>
+                </linearGradient>
+              </defs>
+              <path d="M 15 90 A 80 80 0 0 1 185 90" fill="none" stroke="#e2e6f0" stroke-width="12" stroke-linecap="round"/>
+              <path d="M 15 90 A 80 80 0 0 1 185 90" fill="none" stroke="url(#g1)" stroke-width="12" stroke-linecap="round" stroke-dasharray="252" stroke-dashoffset="105"/>
+              <circle cx="118" cy="50" r="7" fill="#d97706" stroke="#fff" stroke-width="2.5"/>
+              <text x="100" y="85" text-anchor="middle" fill="#949bb0" font-size="9" font-weight="600">恐惧</text>
+              <text x="100" y="16" text-anchor="middle" fill="#949bb0" font-size="9" font-weight="600">贪婪</text>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:40px;font-weight:900;color:#d97706;letter-spacing:-1px">58.57</div>
+            <div style="font-size:14px;font-weight:600;color:#16a34a">贪婪 · 比上周 -4.66</div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+              <span style="font-size:11px;background:var(--red-light);color:var(--red);padding:4px 10px;border-radius:20px;font-weight:600">动能 97.8</span>
+              <span style="font-size:11px;background:var(--red-light);color:var(--red);padding:4px 10px;border-radius:20px;font-weight:600">期权 80.0</span>
+              <span style="font-size:11px;background:var(--green-light);color:var(--green);padding:4px 10px;border-radius:20px;font-weight:600">强度 40.0</span>
+              <span style="font-size:11px;background:var(--green-light);color:var(--green);padding:4px 10px;border-radius:20px;font-weight:600">广度 25.4</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Market Cards -->
+      <div style="margin-bottom:16px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px">🇨🇳 A股三大指数</div>
+        <div class="market-cards">
+          <div class="mkt-card"><div class="mkt-name">上证指数</div><div class="mkt-val up">4,112.90</div><div class="mkt-chg up">+0.87%</div></div>
+          <div class="mkt-card"><div class="mkt-name">深证成指</div><div class="mkt-val up">15,597.30</div><div class="mkt-chg up">+2.30%</div></div>
+          <div class="mkt-card"><div class="mkt-name">创业板指</div><div class="mkt-val up">3,938.50</div><div class="mkt-chg up">+2.84%</div></div>
+          <div class="mkt-card"><div class="mkt-name">科创50</div><div class="mkt-val up">1,790.77</div><div class="mkt-chg up">+1.51%</div></div>
+        </div>
+      </div>
+
+      <!-- 7 Strategy Cards -->
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:10px">🧠 七大策略信号矩阵</div>
+        <div class="strat-grid">
+          <div class="strat-card">
+            <div class="strat-name">😎 情绪反转</div>
+            <div class="strat-desc">FGI 58.57 贪婪区间</div>
+            <div class="strat-score" style="color:#949bb0">42</div>
+            <span class="strat-tag" style="background:#f1f3f9;color:#949bb0">观望</span>
+          </div>
+          <div class="strat-card">
+            <div class="strat-name">📈 趋势跟踪</div>
+            <div class="strat-desc">创业板+2.84% 多头排列</div>
+            <div class="strat-score" style="color:#e8453c">72</div>
+            <span class="strat-tag" style="background:#fef2f2;color:#e8453c">看多</span>
+          </div>
+          <div class="strat-card">
+            <div class="strat-name">💎 价值投资</div>
+            <div class="strat-desc">上证PE 18.11 估值中性</div>
+            <div class="strat-score" style="color:#d97706">58</div>
+            <span class="strat-tag" style="background:#fffbeb;color:#d97706">中性</span>
+          </div>
+          <div class="strat-card">
+            <div class="strat-name">🎯 事件驱动</div>
+            <div class="strat-desc">AI IPO密集+半导体国产替代</div>
+            <div class="strat-score" style="color:#e8453c">78</div>
+            <span class="strat-tag" style="background:#fef2f2;color:#e8453c">看多</span>
+          </div>
+          <div class="strat-card">
+            <div class="strat-name">🌐 宏观对冲</div>
+            <div class="strat-desc">中东升温 黄金$4700+</div>
+            <div class="strat-score" style="color:#d97706">55</div>
+            <span class="strat-tag" style="background:#fffbeb;color:#d97706">中性偏多</span>
+          </div>
+          <div class="strat-card">
+            <div class="strat-name">🤖 量化多因子</div>
+            <div class="strat-desc">科创50 YTD+33% 动量强势</div>
+            <div class="strat-score" style="color:#e8453c">68</div>
+            <span class="strat-tag" style="background:#fef2f2;color:#e8453c">看多</span>
+          </div>
+          <div class="strat-card" style="grid-column:span 2;border:1.5px solid rgba(232,69,60,.15);background:linear-gradient(135deg,#fef2f2,#fff7ed)">
+            <div class="strat-name">🏆 唯一性溢价</div>
+            <div class="strat-desc">金海通(分选机市占47%)+宁德时代，稀缺度≥70</div>
+            <div class="strat-score" style="color:#d97706">75.0</div>
+            <span class="strat-tag" style="background:#fffbeb;color:#d97706">B类：唯一发现</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Four-Dim Panel -->
+    <div class="dash-panel" id="panel-fourdim">
+      <div style="margin-bottom:20px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px">📊 四维面全景分析框架</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7">基本面、资金面、技术面、估值面——四维共振才是真信号，单维独行容易踩坑。</p>
+      </div>
+      <div class="strat-grid" style="margin-bottom:20px">
+        <div class="strat-card" style="border-left:3px solid var(--blue)">
+          <div class="strat-name" style="color:var(--blue)">📊 基本面</div>
+          <div class="strat-desc">营收/利润/ROE/现金流/负债/行业地位</div>
+          <div class="strat-score" style="color:var(--blue)">40分</div>
+          <span class="strat-tag" style="background:var(--blue-light);color:var(--blue)">权重最大</span>
+        </div>
+        <div class="strat-card" style="border-left:3px solid var(--orange)">
+          <div class="strat-name" style="color:var(--orange)">💰 资金面</div>
+          <div class="strat-desc">主力/北向/融资/成交量/筹码</div>
+          <div class="strat-score" style="color:var(--orange)">30分</div>
+          <span class="strat-tag" style="background:var(--orange-light);color:var(--orange)">聪明钱方向</span>
+        </div>
+        <div class="strat-card" style="border-left:3px solid var(--red)">
+          <div class="strat-name" style="color:var(--red)">📈 技术面</div>
+          <div class="strat-desc">均线/MACD/RSI/BOLL/量价</div>
+          <div class="strat-score" style="color:var(--red)">20分</div>
+          <span class="strat-tag" style="background:var(--red-light);color:var(--red)">择时关键</span>
+        </div>
+        <div class="strat-card" style="border-left:3px solid var(--green)">
+          <div class="strat-name" style="color:var(--green)">🎯 估值面</div>
+          <div class="strat-desc">PE分位/PB分位/行业对标/PEG</div>
+          <div class="strat-score" style="color:var(--green)">10分</div>
+          <span class="strat-tag" style="background:var(--green-light);color:var(--green)">安全边际</span>
+        </div>
+      </div>
+
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">📋 标的四维评分</div>
+      <table class="stock-table">
+        <thead><tr><th>标的</th><th>📊 基本面/40</th><th>💰 资金面/30</th><th>📈 技术面/20</th><th>🎯 估值面/10</th><th>总分</th><th>共振</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="stock-name">长江电力</span><span class="stock-code">600900</span></td>
+            <td>36<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:90%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td>24<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:80%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td>14<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:70%;height:100%;background:#d97706;border-radius:2px"></div></div></td>
+            <td>9<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:90%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td class="stock-price" style="color:#e8453c">83</td>
+            <td style="font-size:11px;color:#e8453c">⭐⭐⭐⭐⭐ 强共振</td>
+          </tr>
+          <tr>
+            <td><span class="stock-name">宁德时代</span><span class="stock-code">300750</span></td>
+            <td>34<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:85%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td>22<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:73%;height:100%;background:#d97706;border-radius:2px"></div></div></td>
+            <td>16<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:80%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td>7<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:70%;height:100%;background:#d97706;border-radius:2px"></div></div></td>
+            <td class="stock-price" style="color:#d97706">79</td>
+            <td style="font-size:11px;color:#d97706">⭐⭐⭐⭐ 偏强共振</td>
+          </tr>
+          <tr>
+            <td><span class="stock-name">招商银行</span><span class="stock-code">600036</span></td>
+            <td>32<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:80%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td>20<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:67%;height:100%;background:#d97706;border-radius:2px"></div></div></td>
+            <td>10<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:50%;height:100%;background:#ea580c;border-radius:2px"></div></div></td>
+            <td>8<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:80%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td class="stock-price" style="color:#d97706">70</td>
+            <td style="font-size:11px;color:#d97706">⭐⭐⭐⭐ 偏强共振</td>
+          </tr>
+          <tr>
+            <td><span class="stock-name">金海通</span><span class="stock-code">603061</span></td>
+            <td>28<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:70%;height:100%;background:#d97706;border-radius:2px"></div></div></td>
+            <td>18<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:60%;height:100%;background:#d97706;border-radius:2px"></div></div></td>
+            <td>15<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:75%;height:100%;background:#16a34a;border-radius:2px"></div></div></td>
+            <td>5<div style="height:4px;background:#e2e6f0;border-radius:2px;margin-top:3px"><div style="width:50%;height:100%;background:#ea580c;border-radius:2px"></div></div></td>
+            <td class="stock-price" style="color:#0891b2">66</td>
+            <td style="font-size:11px;color:#0891b2">⭐⭐⭐ 中性偏多</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Uniqueness Panel -->
+    <div class="dash-panel" id="panel-uniqueness">
+      <div style="font-size:14px;font-weight:700;margin-bottom:8px">🏆 第七策略：唯一性溢价策略</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:20px;line-height:1.7">核心理念：寻找"只有它能做"的公司，在市场尚未充分定价其唯一性时买入，享受垄断溢价。</p>
+
+      <div class="strategy-showcase">
+        <div class="strategy-panel" style="border-left:3px solid var(--red)">
+          <div class="sp-title">📐 唯一性指数 UI</div>
+          <div class="sp-big-num" style="color:var(--red)">78.0</div>
+          <div class="sp-sub">权重70% · 业务独占性 + 技术不可复制 + 牌照壁垒 + 叙事唯一性 + 替代成本</div>
+        </div>
+        <div class="strategy-panel" style="border-left:3px solid var(--green)">
+          <div class="sp-title">🛡️ 溢价安全垫 PS</div>
+          <div class="sp-big-num" style="color:var(--green)">55.0</div>
+          <div class="sp-sub">权重30% · 估值匹配 + 催化剂验证 + 护城河持续性</div>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#fffbeb,#fff7ed);border:1px solid rgba(217,119,6,.15);border-radius:var(--radius);padding:20px;margin:20px 0">
+        <div style="display:flex;align-items:baseline;gap:14px">
+          <span style="font-size:14px;color:var(--text2)">唯一性溢价总分</span>
+          <span style="font-size:44px;font-weight:900;color:var(--gold)">75.0</span>
+          <span class="class-badge class-B">B类：唯一发现</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7">当前PS=55 < 65，属于"唯一性发现但尚未充分验证"，建议等待催化剂确认</div>
+      </div>
+
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">📋 典型标的评分</div>
+      <table class="stock-table">
+        <thead><tr><th>标的</th><th>UI</th><th>PS</th><th>总分</th><th>类型</th><th>唯一性来源</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="stock-name">贵州茅台</span></td>
+            <td class="stock-price" style="color:var(--red)">96</td>
+            <td class="stock-price" style="color:var(--green)">72</td>
+            <td class="stock-price" style="color:var(--red)">88.8</td>
+            <td><span class="class-badge class-A">A类</span></td>
+            <td style="font-size:12px;color:var(--muted)">品牌独占+工艺不可复制+叙事唯一</td>
+          </tr>
+          <tr>
+            <td><span class="stock-name">长江电力</span></td>
+            <td class="stock-price" style="color:var(--red)">92</td>
+            <td class="stock-price" style="color:var(--green)">78</td>
+            <td class="stock-price" style="color:var(--red)">88.0</td>
+            <td><span class="class-badge class-A">A类</span></td>
+            <td style="font-size:12px;color:var(--muted)">六大水电站牌照+资源独占</td>
+          </tr>
+          <tr>
+            <td><span class="stock-name">金海通</span></td>
+            <td class="stock-price" style="color:var(--red)">78</td>
+            <td class="stock-price" style="color:var(--green)">55</td>
+            <td class="stock-price" style="color:var(--gold)">72.1</td>
+            <td><span class="class-badge class-B">B类</span></td>
+            <td style="font-size:12px;color:var(--muted)">平移式分选机市占47%，PE 107x</td>
+          </tr>
+          <tr>
+            <td><span class="stock-name">宁德时代</span></td>
+            <td class="stock-price" style="color:var(--red)">75</td>
+            <td class="stock-price" style="color:var(--green)">68</td>
+            <td class="stock-price" style="color:var(--gold)">72.9</td>
+            <td><span class="class-badge class-B">B类</span></td>
+            <td style="font-size:12px;color:var(--muted)">技术+规模双壁垒，竞争加剧</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Stocks Panel -->
+    <div class="dash-panel" id="panel-stocks">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">🇨🇳 A股关注</div>
+      <table class="stock-table" style="margin-bottom:24px">
+        <thead><tr><th>股票</th><th>现价</th><th>涨跌</th><th>PE</th><th>市值</th><th>5日</th><th>YTD</th></tr></thead>
+        <tbody>
+          <tr><td><span class="stock-name">金海通</span><span class="stock-code">603061</span></td><td class="stock-price">315.50</td><td class="dn">-0.16%</td><td>117.62</td><td>274亿</td><td class="up">+1.84%</td><td class="up">+226.72%</td></tr>
+          <tr><td><span class="stock-name">宁德时代</span><span class="stock-code">300750</span></td><td class="stock-price">411.16</td><td class="dn">-0.11%</td><td>24.09</td><td>1.9万亿</td><td class="dn">-2.94%</td><td class="up">+14.10%</td></tr>
+          <tr><td><span class="stock-name">招商银行</span><span class="stock-code">600036</span></td><td class="stock-price">38.52</td><td class="up">+0.42%</td><td>6.8</td><td>9800亿</td><td class="up">+0.85%</td><td class="up">+8.50%</td></tr>
+          <tr><td><span class="stock-name">长江电力</span><span class="stock-code">600900</span></td><td class="stock-price">27.15</td><td class="up">+0.18%</td><td>22.5</td><td>6500亿</td><td class="up">+1.20%</td><td class="up">+5.60%</td></tr>
+        </tbody>
+      </table>
+
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">🇭🇰 港股</div>
+      <table class="stock-table" style="margin-bottom:24px">
+        <thead><tr><th>股票</th><th>现价(HKD)</th><th>涨跌</th><th>市值</th><th>PE</th><th>YTD</th></tr></thead>
+        <tbody>
+          <tr><td><span class="stock-name">腾讯控股</span></td><td class="stock-price">441.40</td><td class="up">+0.55%</td><td>4.02万亿</td><td>15.11</td><td class="dn">-25.65%</td></tr>
+          <tr><td><span class="stock-name">阿里巴巴-W</span></td><td class="stock-price">127.00</td><td class="up">+0.79%</td><td>2.44万亿</td><td>20.32</td><td class="dn">-11.06%</td></tr>
+        </tbody>
+      </table>
+
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px">🇺🇸 美股</div>
+      <table class="stock-table">
+        <thead><tr><th>股票</th><th>现价(USD)</th><th>涨跌</th><th>市值</th><th>PE</th><th>YTD</th></tr></thead>
+        <tbody>
+          <tr><td><span class="stock-name">Apple</span></td><td class="stock-price">$311.01</td><td class="up">+1.97%</td><td>$4.57T</td><td>37.65</td><td class="up">+14.61%</td></tr>
+          <tr><td><span class="stock-name">NVIDIA</span></td><td class="stock-price">$217.21</td><td class="dn">-1.05%</td><td>$5.26T</td><td>33.26</td><td class="up">+16.48%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== HOW IT WORKS ==================== -->
+<section class="section" id="how">
+  <div class="section-label">使用流程</div>
+  <h2 class="section-title">四步完成一次高质量投资决策</h2>
+  <p class="section-sub">从扫描市场情绪到执行仓位管理，每一步都有框架支撑。</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h4>扫描市场温度</h4>
+      <p>查看恐惧贪婪指数 + 七大策略信号矩阵，判断当前市场处于什么阶段。</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h4>四维面评估</h4>
+      <p>用基本面/资金面/技术面/估值面四维打分，找到共振信号最强的标的。</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h4>唯一性检验</h4>
+      <p>用唯一性指数(UI) + 溢价安全垫(PS)验证护城河深度，区分A/B/C类标的。</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <h4>科学下仓位</h4>
+      <p>凯利公式 + 市场环境调节 → 精准仓位建议，避免情绪化超配。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== STRATEGY DETAIL ==================== -->
+<section class="section" id="strategy">
+  <div class="section-label">策略核心</div>
+  <h2 class="section-title">唯一性溢价策略详解</h2>
+  <p class="section-sub">寻找市场中"只有它能做"的公司——这是第七策略的灵魂，也是整个工具体系中最独特的分析维度。</p>
+
+  <div class="strategy-showcase">
+    <div class="strategy-panel" style="border-top:3px solid var(--red)">
+      <div class="sp-title">📐 唯一性指数 UI（权重70%）</div>
+      <div class="ui-grid">
+        <div class="ui-item"><div class="ui-item-label">业务独占性 30%</div><div class="ui-item-val" style="color:var(--blue)">85</div><div class="ui-item-desc">市占率>50%得90+</div></div>
+        <div class="ui-item"><div class="ui-item-label">技术不可复制 25%</div><div class="ui-item-val" style="color:var(--purple)">75</div><div class="ui-item-desc">Know-how类>专利类</div></div>
+        <div class="ui-item"><div class="ui-item-label">牌照/资质壁垒 20%</div><div class="ui-item-val" style="color:var(--green)">90</div><div class="ui-item-desc">特许经营=80+</div></div>
+        <div class="ui-item"><div class="ui-item-label">叙事唯一性 15%</div><div class="ui-item-val" style="color:var(--gold)">70</div><div class="ui-item-desc">A股是否有对标</div></div>
+        <div class="ui-item"><div class="ui-item-label">替代成本 10%</div><div class="ui-item-val" style="color:var(--cyan)">65</div><div class="ui-item-desc">B端深度绑定=80+</div></div>
+      </div>
+    </div>
+    <div class="strategy-panel" style="border-top:3px solid var(--green)">
+      <div class="sp-title">🛡️ 溢价安全垫 PS（权重30%）</div>
+      <div class="ui-grid">
+        <div class="ui-item"><div class="ui-item-label">估值匹配 40%</div><div class="ui-item-val" style="color:var(--orange)">60</div><div class="ui-item-desc">UI>80但PE<行业均值=90+</div></div>
+        <div class="ui-item"><div class="ui-item-label">催化剂验证 35%</div><div class="ui-item-val" style="color:#14b8a6">80</div><div class="ui-item-desc">业绩拐点/政策利好=80+</div></div>
+        <div class="ui-item"><div class="ui-item-label">护城河持续性 25%</div><div class="ui-item-val" style="color:#818cf8">75</div><div class="ui-item-desc">永久性=90+，临时性=50-70</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px">
+    <div style="background:linear-gradient(135deg,#fef2f2,#fff5f5);border:1px solid rgba(232,69,60,.15);border-radius:var(--radius-lg);padding:24px;text-align:center">
+      <div style="font-size:14px;font-weight:700;color:var(--red);margin-bottom:8px">🔴 A类：垄断溢价</div>
+      <div style="font-size:28px;font-weight:900;color:var(--red);margin-bottom:4px">总分>85 UI>85</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6">护城河永久性（品牌/牌照/资源独占）<br>长期持有底仓，回调加仓<br><b>典型：茅台 88.8 · 长江电力 88.0</b></div>
+    </div>
+    <div style="background:linear-gradient(135deg,#fffbeb,#fffdf5);border:1px solid rgba(217,119,6,.15);border-radius:var(--radius-lg);padding:24px;text-align:center">
+      <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:8px">🟡 B类：唯一发现</div>
+      <div style="font-size:28px;font-weight:900;color:var(--gold);margin-bottom:4px">总分>75 PS>65</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6">唯一性被发现但估值未透支<br>催化剂驱动买入，设止损<br><b>典型：金海通 72.1 · 宁德时代 72.9</b></div>
+    </div>
+    <div style="background:linear-gradient(135deg,#f0fdf4,#f5fdf8);border:1px solid rgba(22,163,74,.15);border-radius:var(--radius-lg);padding:24px;text-align:center">
+      <div style="font-size:14px;font-weight:700;color:var(--green);margin-bottom:8px">🟢 C类：唯一衰减</div>
+      <div style="font-size:28px;font-weight:900;color:var(--green);margin-bottom:4px">UI<60 或衰减</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6">技术领先窗口期短（1-2年）<br>竞争加剧致市占率下降<br><b>止盈/离场信号</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FAQ ==================== -->
+<section class="section" id="faq">
+  <div class="section-label">常见问题</div>
+  <h2 class="section-title">你可能想问</h2>
+  <p class="section-sub"></p>
+
+  <div class="faq-grid">
+    <div class="faq-item"><div class="faq-q">❓ 恐惧贪婪指数怎么用？</div><div class="faq-a">0-25极度恐惧→逆向买入；45-55中性→观望；75-100极度贪婪→减仓。当前58.57贪婪区间，谨慎持有。注意动能97.8（贪婪）vs广度25.4（恐惧）的矛盾信号。</div></div>
+    <div class="faq-item"><div class="faq-q">❓ 唯一性溢价策略适合什么市场？</div><div class="faq-a">特别适合结构性牛市和震荡市——当指数不涨但少数"唯一性"标的持续跑赢时，这个策略价值最大。熊市中A类标的也是防御首选。</div></div>
+    <div class="faq-item"><div class="faq-q">❓ A类和B类标的操作区别？</div><div class="faq-a">A类（茅台/长江电力）：当成"压舱石"长期持有，回调加仓，不设止损。B类（金海通/宁德时代）：催化剂驱动买入，必须设止损（建议回撤15%减半仓，25%清仓），估值透支时锁定利润。</div></div>
+    <div class="faq-item"><div class="faq-q">❓ 仓位怎么算更科学？</div><div class="faq-a">用凯利公式：f=(p×(b+1)-1)/b。设胜率60%、盈亏比2:1 → 凯利建议20%。再加环境调节：牛市上限25%，震荡市上限20%，熊市上限10%。单票≤25%，单板块≤40%。</div></div>
+    <div class="faq-item"><div class="faq-q">❓ 四维面分析和其他分析工具有什么不同？</div><div class="faq-a">传统工具偏技术面或基本面单一维度。四维面同时覆盖基本/资金/技术/估值，找"共振"信号——四维一致看多时才上偏大仓位，有矛盾信号时降低仓位或观望。</div></div>
+    <div class="faq-item"><div class="faq-q">❓ 数据多久更新一次？</div><div class="faq-a">市场指数每日收盘后更新，恐惧贪婪指数实时对接CNN数据源。个股数据支持接入通达信/东方财富/同花顺等实时行情源。当前演示版为静态样例数据。</div></div>
+  </div>
+</section>
+
+<!-- ==================== CTA ==================== -->
+<section class="cta-section" id="cta">
+  <div class="cta-card">
+    <h3>🚀 准备好升级你的投资框架了吗？</h3>
+    <p>从"凭感觉买卖"到"七大策略矩阵 + 四维面共振 + 唯一性溢价检验"，让每一次决策都有理有据。</p>
+    <div class="cta-features">
+      <span class="cta-feat"><span class="cta-feat-check">✓</span> 全市场数据面板</span>
+      <span class="cta-feat"><span class="cta-feat-check">✓</span> 四维面评分体系</span>
+      <span class="cta-feat"><span class="cta-feat-check">✓</span> 唯一性溢价策略</span>
+      <span class="cta-feat"><span class="cta-feat-check">✓</span> 凯利仓位计算</span>
+      <span class="cta-feat"><span class="cta-feat-check">✓</span> 三市场覆盖</span>
+    </div>
+    <button class="hero-btn-primary" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})" style="font-size:16px;padding:16px 48px">
+      📊 立即查看数据面板
+    </button>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="footer">
+  <p class="footer-text">A股策略分析工具 v3.0 · 唯一性溢价策略版 · 数据仅供参考，不构成投资建议 · © 2026</p>
+</footer>
+
+<script>
+// Dashboard tab switching
+document.querySelectorAll('.demo-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.demo-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('panel-' + this.dataset.tab).classList.add('active');
+  });
+});
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({behavior:'smooth'});
+  });
+});
+
+// Nav shadow on scroll
+window.addEventListener('scroll', function() {
+  const nav = document.getElementById('nav');
+  if (window.scrollY > 10) {
+    nav.style.boxShadow = '0 1px 3px rgba(0,0,0,.06)';
+  } else {
+    nav.style.boxShadow = 'none';
+  }
+});
+
+// Animate score bars on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.score-fill').forEach(bar => {
+        const w = bar.style.width;
+        bar.style.width = '0%';
+        setTimeout(() => { bar.style.width = w; }, 100);
+      });
+    }
+  });
+}, {threshold:0.3});
+document.querySelectorAll('.dash-panel').forEach(p => observer.observe(p));
+</script>
+</body>
+</html>
